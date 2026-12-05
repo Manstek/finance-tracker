@@ -1,12 +1,12 @@
 import { createOperation, deleteOperation, listCategories, listOperations, updateOperation } from "./api.js";
-import { showError } from "./auth-page.js";
+import { prepareForm, showError, validateForm } from "./forms.js";
 import { currentMonth, escapeHtml, formatDate, formatMoney, todayIso } from "./format.js";
 
 export async function operationsPage(root) {
   root.innerHTML = `
     <section class="page">
       <div class="row"><h1>Операции</h1><button class="btn primary" id="add-operation">Добавить операцию</button></div>
-      <form class="filters">
+      <form class="filters" id="operation-filters">
         <label>С <input name="date_from" type="date"></label>
         <label>По <input name="date_to" type="date"></label>
         <label>Тип <select name="type"><option value="">Все</option><option value="income">Доход</option><option value="expense">Расход</option></select></label>
@@ -24,7 +24,7 @@ export async function operationsPage(root) {
         <button class="btn" id="prev-page">Назад</button><span></span><button class="btn" id="next-page">Далее</button>
       </div>
       <dialog><h2></h2>
-        <form class="form">
+        <form class="form" id="operation-editor">
           <label>Тип <select name="type"><option value="expense">Расход</option><option value="income">Доход</option></select></label>
           <label>Сумма, ₽ <input name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" required></label>
           <label>Категория <select name="category_id"><option value="">Без категории</option></select></label>
@@ -40,6 +40,8 @@ export async function operationsPage(root) {
   const filters = find(".filters");
   const dialog = find("dialog");
   const editor = dialog.querySelector("form");
+  prepareForm(filters);
+  prepareForm(editor);
   const alert = find(".alert");
   const listStatus = find("#list-status");
   const pagination = find("#pagination");
@@ -92,6 +94,9 @@ export async function operationsPage(root) {
     } catch (error) {
       if (request !== requestNumber) return;
       showError(alert, error);
+      tableBody.replaceChildren();
+      find("#totals").replaceChildren();
+      pagination.hidden = true;
       listStatus.textContent = "";
     }
   }
@@ -112,6 +117,7 @@ export async function operationsPage(root) {
 
   filters.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!validateForm(filters)) return;
     const values = Object.fromEntries(new FormData(filters));
     if (values.date_from && values.date_to && values.date_from > values.date_to) {
       showError(alert, new Error("Начало периода должно быть не позже окончания."));
@@ -148,7 +154,7 @@ export async function operationsPage(root) {
   });
   editor.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || !validateForm(editor)) return;
     saving = true;
     const submit = editor.querySelector('button:not([type="button"])');
     editor.querySelector(".alert").hidden = true;
