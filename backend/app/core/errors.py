@@ -25,6 +25,8 @@ FIELD_NAMES = {
     "name": "Название категории",
     "date_from": "Начало периода",
     "date_to": "Окончание периода",
+    "page": "Страница",
+    "per_page": "Размер страницы",
 }
 
 # Словарь типовых ошибок Pydantic → понятный текст (FR-12)
@@ -34,6 +36,11 @@ ERROR_TEMPLATES = {
     "string_too_long": "Значение слишком длинное",
     "greater_than": "Значение должно быть больше {gt}",
     "less_than": "Значение должно быть меньше {lt}",
+    "greater_than_equal": "Значение должно быть не меньше {ge}",
+    "less_than_equal": "Значение должно быть не больше {le}",
+    "decimal_max_digits": "Слишком много цифр в сумме",
+    "decimal_max_places": "Укажите сумму с точностью до двух знаков после запятой",
+    "json_invalid": "Проверьте формат JSON",
     "string_pattern_mismatch": "Недопустимые символы",
     "literal_error": "Недопустимое значение",
     "int_parsing": "Ожидается целое число",
@@ -46,8 +53,10 @@ ERROR_TEMPLATES = {
 def _human_message(error: dict) -> str:
     """Перевести одну ошибку Pydantic в понятное сообщение."""
     template = ERROR_TEMPLATES.get(error.get("type"), "")
-    if not template:  # value_error: сообщение из валидатора
+    if error.get("type") == "value_error":
         return str(error.get("msg", "Некорректное значение")).removeprefix("Value error, ")
+    if not template:
+        return "Некорректное значение"
     ctx = error.get("ctx") or {}
     try:
         return template.format(**ctx)
