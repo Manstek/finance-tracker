@@ -5,6 +5,7 @@ from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_validator
+from app.schemas.common import DatabaseId, DatabaseText
 
 
 def normalize_comment(value: str | None) -> str | None:
@@ -20,9 +21,9 @@ class TransactionCreate(BaseModel):
 
     type: Literal["income", "expense"]
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2, examples=[1500.00])
-    category_id: int | None = None
+    category_id: DatabaseId | None = None
     date: date_type = Field(examples=["2026-11-02"])
-    comment: str | None = Field(default=None, max_length=500)
+    comment: DatabaseText | None = Field(default=None, max_length=500)
 
     @field_validator("comment")
     @classmethod
@@ -52,9 +53,9 @@ class TransactionUpdate(BaseModel):
 
     type: Literal["income", "expense"] | None = None
     amount: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
-    category_id: int | None = None
+    category_id: DatabaseId | None = None
     date: date_type | None = None
-    comment: str | None = Field(default=None, max_length=500)
+    comment: DatabaseText | None = Field(default=None, max_length=500)
 
     @field_validator("comment")
     @classmethod

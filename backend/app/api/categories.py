@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.db import get_db
 from app.models import Category, User
+from app.schemas.common import DatabaseId, DatabaseText
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
@@ -18,7 +19,7 @@ class CategoryOut(BaseModel):
 
 
 class CategoryInput(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
+    name: DatabaseText = Field(min_length=1, max_length=100)
 
     @field_validator("name", mode="before")
     @classmethod
@@ -51,7 +52,7 @@ def create_category(
 
 @router.patch("/{category_id}", response_model=CategoryOut)
 def rename_category(
-    category_id: int, payload: CategoryInput,
+    category_id: DatabaseId, payload: CategoryInput,
     user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ) -> Category:
     category = db.scalar(select(Category).where(Category.id == category_id, Category.user_id == user.id))
@@ -64,7 +65,7 @@ def rename_category(
 
 @router.delete("/{category_id}", status_code=204)
 def delete_category(
-    category_id: int,
+    category_id: DatabaseId,
     user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ) -> None:
     # PostgreSQL applies ON DELETE SET NULL to all related operations atomically.

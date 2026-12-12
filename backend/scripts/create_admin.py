@@ -9,12 +9,13 @@
 import argparse
 import getpass
 
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from app.core.db import SessionLocal
 from app.core.security import hash_password
 from app.models.user import User
 from app.schemas.user import ResetPasswordRequest
+from app.schemas.common import Username
 
 
 def main() -> None:
@@ -24,6 +25,10 @@ def main() -> None:
     args = parser.parse_args()
 
     username = args.username.strip()
+    try:
+        username = TypeAdapter(Username).validate_python(username)
+    except ValidationError:
+        parser.error("Имя пользователя: 3–50 символов, латиница, цифры, _ и -")
 
     with SessionLocal() as db:
         user = db.query(User).filter(User.username == username).first()

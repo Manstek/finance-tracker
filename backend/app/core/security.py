@@ -24,8 +24,12 @@ def hash_password(password: str) -> str:
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
     """Проверить, что пароль соответствует сохранённому хешу."""
+    try:
+        password_bytes = plain_password.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
     if (
-        len(plain_password.encode("utf-8")) > BCRYPT_PASSWORD_MAX_BYTES
+        len(password_bytes) > BCRYPT_PASSWORD_MAX_BYTES
         or "\0" in plain_password
     ):
         return False

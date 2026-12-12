@@ -20,6 +20,7 @@ from app.core.db import get_db
 from app.models.category import Category
 from app.models.transaction import Transaction
 from app.models.user import User
+from app.schemas.common import DatabaseId
 from app.schemas.transaction import OperationList, TransactionCreate, TransactionOut, TransactionUpdate, Totals
 
 router = APIRouter(prefix="/operations", tags=["Operations"])
@@ -116,8 +117,8 @@ def create_operation(
 def list_operations(
     period: Annotated[tuple[date | None, date | None], Depends(operation_period)],
     type: Literal["income", "expense"] | None = None,  # noqa: A002 — имя из контракта
-    category_id: int | None = None,
-    page: int = Query(default=1, ge=1),
+    category_id: DatabaseId | None = None,
+    page: int = Query(default=1, ge=1, le=2147483647),
     per_page: int = Query(default=50, ge=1, le=100),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -205,7 +206,7 @@ def summary_operations(
 
 @router.patch("/{operation_id}", response_model=TransactionOut, summary="Редактировать операцию (FR-8)")
 def update_operation(
-    operation_id: int,
+    operation_id: DatabaseId,
     payload: TransactionUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -224,7 +225,7 @@ def update_operation(
     summary="Удалить операцию (FR-5)",
 )
 def delete_operation(
-    operation_id: int,
+    operation_id: DatabaseId,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:

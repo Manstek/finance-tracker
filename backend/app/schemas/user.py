@@ -7,12 +7,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic import field_validator
 
 from app.core.security import BCRYPT_PASSWORD_MAX_BYTES
+from app.schemas.common import DatabaseText, Username, valid_text
 
 
 class UserCreate(BaseModel):
     """Тело запроса регистрации."""
 
-    username: str = Field(
+    username: Username = Field(
         min_length=3,
         max_length=50,
         pattern=r"^[A-Za-z0-9_-]+$",
@@ -25,7 +26,7 @@ class UserCreate(BaseModel):
         description="Не более 72 байт в UTF-8",
         examples=["12345678"],
     )
-    email: str | None = Field(default=None, max_length=255)
+    email: DatabaseText | None = Field(default=None, max_length=255)
 
     @field_validator("username", mode="before")
     @classmethod
@@ -50,6 +51,7 @@ class UserCreate(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_bcrypt_password(cls, password: str) -> str:
+        valid_text(password)
         if len(password.encode("utf-8")) > BCRYPT_PASSWORD_MAX_BYTES:
             raise ValueError("Пароль должен занимать не более 72 байт в UTF-8")
         if "\0" in password:
@@ -87,6 +89,7 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_bcrypt_password(cls, password: str) -> str:
+        valid_text(password)
         if len(password.encode("utf-8")) > BCRYPT_PASSWORD_MAX_BYTES:
             raise ValueError("Пароль должен занимать не более 72 байт в UTF-8")
         if "\0" in password:
