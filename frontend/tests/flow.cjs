@@ -19,11 +19,13 @@ assert(adminName && adminPassword, "Задайте FINANCE_TEST_ADMIN и FINANCE
     const password = "browser-test-password";
     await page.goto(origin);
     await page.getByRole("link", { name: "Зарегистрироваться" }).click();
+    await page.getByRole("heading", {name:"Регистрация",exact:true}).waitFor();
     await page.getByLabel("Имя пользователя").fill(username);
     await page.getByLabel("Пароль").fill("я".repeat(37));
     await page.getByRole("button", { name: "Создать аккаунт" }).click();
     await page.getByText("Пароль: максимум 72 байта в UTF-8").waitFor();
     await page.getByLabel("Пароль").fill(password);
+    assert.equal(await page.getByLabel("Имя пользователя").inputValue(),username);
     await page.getByRole("button", { name: "Создать аккаунт" }).click();
     await page.getByText("За выбранный период операций нет.").waitFor();
     await page.getByRole("link", { name: "Категории", exact: true }).click();
