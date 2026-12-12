@@ -46,6 +46,9 @@ assert(adminName && adminPassword, "Задайте FINANCE_TEST_ADMIN и FINANCE
     await editor.getByLabel("Сумма, ₽").fill("0");
     await editor.getByRole("button", { name: "Сохранить" }).click();
     await editor.locator(".field-error").filter({ hasText: "диапазон" }).waitFor();
+    await editor.getByRole("button", {name:"Отмена"}).click();
+    await page.getByRole("button", {name:"Добавить операцию"}).click();
+    assert.equal(await editor.locator('.field-error:not([hidden])').count(),0);
     await editor.getByLabel("Сумма, ₽").fill("120.25");
     await editor.getByLabel("Категория", { exact: true }).selectOption({ label: "Книги" });
     await editor.getByLabel("Комментарий").fill('<img src=x onerror="window.injected=true">');
@@ -123,6 +126,18 @@ assert(adminName && adminPassword, "Задайте FINANCE_TEST_ADMIN и FINANCE
     await page.getByRole("heading", { name: "Вход", exact: true }).waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem("ft_access_token")), null);
     assert.equal(await page.evaluate(() => window.injected), undefined);
+    await page.getByLabel("Имя пользователя").fill(adminName);
+    await page.getByLabel("Пароль").fill(adminPassword);
+    await page.getByRole("button", { name: "Войти", exact: true }).click();
+    await page.getByRole("link", { name: "Администрирование" }).click();
+    await page.locator("tbody tr").filter({hasText:username}).getByRole("button",{name:"Удалить",exact:true}).click();
+    await page.getByText("Пользователь удалён.").waitFor();
+    assert.equal(await page.locator("tbody tr").filter({hasText:username}).count(),0);
+    await page.getByRole("link", {name:"Выйти"}).click();
+    await page.getByLabel("Имя пользователя").fill(username);
+    await page.getByLabel("Пароль").fill("browser-replacement-password");
+    await page.getByRole("button", {name:"Войти",exact:true}).click();
+    await page.getByText("Неверное имя пользователя или пароль").waitFor();
     assert.deepEqual(errors, []);
     console.log("Passed: auth, field validation, session reload, operation CRUD, categories CRUD, duplicate errors, chart, empty state, deletion preservation, XSS, admin reset, expired session and four viewport widths.");
   } finally { await browser.close(); }

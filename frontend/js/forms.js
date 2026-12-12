@@ -13,6 +13,13 @@ export function showError(target, error) {
 
 export function prepareForm(form) {
   form.noValidate = true;
+  form.addEventListener("reset", () => {
+    for (const field of form.querySelectorAll("input, select, textarea")) field.removeAttribute("aria-invalid");
+    for (const message of form.querySelectorAll(".field-error")) {
+      message.textContent = "";
+      message.hidden = true;
+    }
+  });
   for (const field of form.querySelectorAll("input, select, textarea")) {
     const message = document.createElement("span");
     message.className = "field-error";
@@ -41,7 +48,7 @@ export function validateForm(form, { password = false } = {}) {
     else if (field.validity.tooLong) message = `${label}: максимум ${field.maxLength} символов`;
     else if (!field.validity.valid) message = `${label}: проверьте значение и допустимый диапазон`;
     if (password && field.type === "password") {
-      if (field.value.length < 8) message = "Пароль: минимум 8 символов";
+      if ([...field.value].length < 8) message = "Пароль: минимум 8 символов";
       else if (new TextEncoder().encode(field.value).length > 72) message = "Пароль: максимум 72 байта в UTF-8";
       else if (field.value.includes("\0")) message = "Пароль не должен содержать нулевой символ";
     }
