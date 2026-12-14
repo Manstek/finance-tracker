@@ -46,6 +46,8 @@ docker compose cp db:/tmp/finance-backup.sql ./finance-backup.sql
 
 ## Документация и проверки
 
+- [Материалы ИДЗ: отчёт, презентация и доклад](docs/idz/README.md).
+
 - [Руководство пользователя](docs/user-guide.md): все основные действия и ошибки.
 - [Бэкенд](backend/README.md): Python, БД, миграции, администратор и тесты.
 - [Фронтенд](frontend/README.md): разработка и браузерные проверки.
