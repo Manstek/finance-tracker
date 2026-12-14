@@ -1,5 +1,5 @@
 import { adminDeleteUser, adminListUsers, adminResetPassword, getCurrentUser } from "./api.js";
-import { showError } from "./auth-page.js";
+import { prepareForm, showError, validateForm } from "./forms.js";
 import { escapeHtml } from "./format.js";
 
 export async function adminPage(root) {
@@ -18,6 +18,7 @@ export async function adminPage(root) {
   const tableBody = section.querySelector("tbody");
   const dialog = section.querySelector("dialog");
   const form = dialog.querySelector("form");
+  prepareForm(form);
   let selectedUser;
   let currentUser;
   let deleting = false;
@@ -62,7 +63,7 @@ export async function adminPage(root) {
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || !validateForm(form, { password: true })) return;
     saving = true;
     const submit = form.querySelector(".primary");
     form.querySelector(".alert").hidden = true;

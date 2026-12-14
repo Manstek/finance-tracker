@@ -1,10 +1,14 @@
 // Форматирование: API отдаёт даты YYYY-MM-DD и суммы строками ("1500.00").
-const money = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rubles = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
 
 export function formatMoney(value, type) {
-  const n = Number(value);
-  const sign = type === "income" ? "+" : type === "expense" || n < 0 ? "−" : "";
-  return `${sign}${money.format(Math.abs(n))} ₽`;
+  const parts = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
+  if (!parts) return "—";
+  const whole = BigInt(parts[2]);
+  const cents = (parts[3] || "").padEnd(2, "0");
+  const negative = parts[1] && (whole !== 0n || cents !== "00");
+  const sign = type === "income" ? "+" : type === "expense" || negative ? "−" : "";
+  return `${sign}${rubles.format(whole)},${cents} ₽`;
 }
 
 export function formatDate(iso) {

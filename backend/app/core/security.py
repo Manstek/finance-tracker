@@ -24,8 +24,12 @@ def hash_password(password: str) -> str:
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
     """Проверить, что пароль соответствует сохранённому хешу."""
+    try:
+        password_bytes = plain_password.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
     if (
-        len(plain_password.encode("utf-8")) > BCRYPT_PASSWORD_MAX_BYTES
+        len(password_bytes) > BCRYPT_PASSWORD_MAX_BYTES
         or "\0" in plain_password
     ):
         return False
@@ -49,8 +53,13 @@ def decode_access_token(token: str) -> int | None:
     settings = get_settings()
     try:
         payload = jwt.decode(
-            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm],
+            options={"require": ["sub", "exp"]},
         )
-        return int(payload["sub"])
+        subject = payload["sub"]
+        if not isinstance(subject, str) or not subject.isascii() or not subject.isdigit():
+            return None
+        user_id = int(subject)
+        return user_id if 0 < user_id <= 2147483647 else None
     except (jwt.PyJWTError, KeyError, ValueError):
         return None

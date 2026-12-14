@@ -1,0 +1,10 @@
+{
+  "name": "finance-tracker-ui-checks",
+  "private": true,
+  "scripts": {
+    "test": "node tests/regressions.cjs && node tests/flow.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

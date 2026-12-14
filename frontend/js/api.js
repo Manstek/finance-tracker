@@ -49,9 +49,10 @@ async function request(method, path, { body, params } = {}) {
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 401 && token) { auth.clear(); onUnauthorized(); }
+    if (res.status === 401 && token && token === auth.getToken()) { auth.clear(); onUnauthorized(); }
     throw new ApiError(res.status, data?.detail ?? `Ошибка ${res.status}`);
   }
+  if (data === null) throw new ApiError(502, "Сервер вернул некорректный ответ. Повторите запрос.");
   return data;
 }
 

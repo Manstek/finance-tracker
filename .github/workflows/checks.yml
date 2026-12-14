@@ -1,0 +1,59 @@
+name: Release checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: finance_test
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: finance_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U finance_test" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://finance_test:test-only-password@localhost:5432/finance_test
+      FINANCE_TEST_DATABASE_URL: postgresql+psycopg://finance_test:test-only-password@localhost:5432/finance_test
+      JWT_SECRET_KEY: isolated-ci-test-secret-with-at-least-32-characters
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r backend/requirements.txt
+      - run: python -m alembic upgrade head && python -m pytest -q
+        working-directory: backend
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python backend/scripts/init_env.py
+      - run: docker compose -p finance-ci up -d --build --wait
+      - run: docker compose -p finance-ci exec -T api python -m scripts.create_admin ci_admin -p browser-test-password
+      - run: npm ci && npx playwright-core install --with-deps chromium
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+        env:
+          FINANCE_FRONTEND_URL: http://127.0.0.1:8080
+          FINANCE_TEST_ADMIN: ci_admin
+          FINANCE_TEST_ADMIN_PASSWORD: browser-test-password
+      - if: failure()
+        run: docker compose -p finance-ci logs --tail 100
+      - if: always()
+        run: docker compose -p finance-ci down

@@ -9,6 +9,10 @@ venv/
 
 # Окружение
 .env
+.env.*
+!.env.example
+node_modules/
+*.sql
 
 # IDE / ОС
 .idea/

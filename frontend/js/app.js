@@ -2,6 +2,8 @@ import { auth, getCurrentUser, setUnauthorizedHandler, logout } from "./api.js";
 import { adminPage } from "./admin-page.js";
 import { authPage } from "./auth-page.js";
 import { operationsPage } from "./operations-page.js";
+import { categoriesPage } from "./categories-page.js";
+import { statisticsPage } from "./statistics-page.js";
 import { route, setGuard, navigate, start } from "./router.js";
 
 const PUBLIC = new Set(["/login", "/register"]);
@@ -14,22 +16,11 @@ setGuard((path) => {
 
 setUnauthorizedHandler(() => navigate("/login")); // 401 → на вход
 
-function page(title, issue, text) {
-  return (root) => {
-    root.innerHTML = `
-      <section class="page">
-        <h1>${title}</h1>
-        <p class="muted">${text}</p>
-        <p class="todo">Экран будет реализован в задаче #${issue}.</p>
-      </section>`;
-  };
-}
-
 route("/login", authPage);
 route("/register", (root) => authPage(root, true));
 route("/operations", operationsPage);
-route("/categories", page("Категории", 40, "Справочник категорий — /categories."));
-route("/statistics", page("Статистика", 39, "Круговая диаграмма — GET /statistics/categories."));
+route("/categories", categoriesPage);
+route("/statistics", statisticsPage);
 route("/admin", adminPage);
 route("/404", (root) => { root.innerHTML = `<section class="page"><h1>Страница не найдена</h1><a href="#/operations">К операциям</a></section>`; });
 

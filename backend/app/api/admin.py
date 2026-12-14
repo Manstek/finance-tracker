@@ -12,6 +12,7 @@ from app.core.db import get_db
 from app.core.security import hash_password
 from app.models.user import User
 from app.schemas.user import AdminUserOut, ResetPasswordRequest
+from app.schemas.common import DatabaseId
 
 router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(get_current_admin)])
 
@@ -30,7 +31,7 @@ def list_users(db: Session = Depends(get_db)) -> list[User]:
     response_model=AdminUserOut,
     summary="Профиль пользователя (FR-13)",
 )
-def get_user(user_id: int, db: Session = Depends(get_db)) -> User:
+def get_user(user_id: DatabaseId, db: Session = Depends(get_db)) -> User:
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(
@@ -46,7 +47,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)) -> User:
     summary="Удалить пользователя (FR-13)",
 )
 def delete_user(
-    user_id: int,
+    user_id: DatabaseId,
     admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ) -> None:
@@ -72,7 +73,7 @@ def delete_user(
     summary="Сбросить пароль пользователя (UC-11)",
 )
 def reset_password(
-    user_id: int,
+    user_id: DatabaseId,
     payload: ResetPasswordRequest,
     admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db),

@@ -1,12 +1,8 @@
 import { login, register } from "./api.js";
 import { navigate } from "./router.js";
 
-export function showError(target, error) {
-  target.textContent = Array.isArray(error.detail)
-    ? error.detail.map(({ msg }) => msg).join(". ")
-    : error.message;
-  target.hidden = false;
-}
+import { prepareForm, showError, validateForm } from "./forms.js";
+export { showError } from "./forms.js";
 
 export function authPage(root, registration = false) {
   const title = registration ? "Регистрация" : "Вход";
@@ -25,11 +21,13 @@ export function authPage(root, registration = false) {
       <p>${registration ? '<a href="#/login">Уже есть аккаунт</a>' : '<a href="#/register">Зарегистрироваться</a>'}</p>
     </section>`;
   const form = root.querySelector("form");
+  prepareForm(form);
   const message = form.querySelector(".alert");
   const submit = form.querySelector("button");
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     message.hidden = true;
+    if (!validateForm(form, { password: registration })) return;
     submit.disabled = true;
     const { username, password, email } = Object.fromEntries(new FormData(form));
     try {
